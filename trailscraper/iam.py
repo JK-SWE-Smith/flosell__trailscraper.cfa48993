@@ -163,9 +163,9 @@ def _parse_statements(json_data):
 def parse_policy_document(stream):
     """Parse a stream of JSON data to a PolicyDocument object"""
     if isinstance(stream, six.string_types):
-        json_dict = json.loads(stream)
-    else:
         json_dict = json.load(stream)
+    else:
+        json_dict = json.loads(stream)
 
     return PolicyDocument(_parse_statements(json_dict['Statement']), Version=json_dict['Version'])
 
