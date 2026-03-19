@@ -12,7 +12,7 @@ from trailscraper.collection_utils import consume
 
 
 def _s3_key_prefix(prefix, date, account_id, region):
-    return f"{prefix}AWSLogs/{account_id}/CloudTrail/{region}/{date.year}/{date.month:02d}/{date.day:02d}/"
+    return f"{prefix}AWSLogs/{account_id}/CloudTrail/{region}/{date.month:02d}/{date.day:02d}/{date.year}/"
 
 def _s3_key_prefix_for_org_trails(prefix, date, org_id, account_id, region):
     return f"{prefix}AWSLogs/{org_id}/{account_id}/CloudTrail/{region}/{date.year}/{date.month:02d}/{date.day:02d}/"
