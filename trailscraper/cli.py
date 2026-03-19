@@ -123,7 +123,7 @@ def guess(only):
 
     allowed_prefixes = [s.title() for s in only]
 
-    policy = guess_statements(policy, allowed_prefixes)
+    policy = guess_statements(policy, only)
     click.echo(policy.to_json())
 
 
