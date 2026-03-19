@@ -107,7 +107,7 @@ def select(log_dir, filter_assumed_role_arn, use_cloudtrail_api, from_s, to_s):
 def generate():
     """Generates a policy that allows the events passed in through STDIN"""
     stdin = click.get_text_stream('stdin')
-    records = parse_records(json.load(stdin)['Records'])
+    records = parse_records(json.loads(stdin)['Records'])
 
     policy = policy_generator.generate_policy(records)
     click.echo(policy.to_json())
