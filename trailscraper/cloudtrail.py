@@ -56,19 +56,8 @@ class Record:
         return not self.__eq__(other)
 
     def _source_to_iam_prefix(self):
-        special_cases = {
-            'monitoring.amazonaws.com': 'cloudwatch',
-            'appstream2.amazonaws.com': 'appstream',
-            'models.lex.amazonaws.com': 'lex',
-            'runtime.lex.amazonaws.com': 'lex',
-            'mturk-requester.amazonaws.com': 'mechanicalturk',
-            'streams.dynamodb.amazonaws.com': 'dynamodb',
-            'tagging.amazonaws.com': 'tag',
-        }
-
-        default_case = self.event_source.split('.')[0]
-
-        return special_cases.get(self.event_source, default_case)
+        """Converts the event source to an IAM service prefix"""
+        return self.event_source.replace('.amazonaws.com', '')
 
     def _event_name_to_iam_action(self):
         special_cases = {
