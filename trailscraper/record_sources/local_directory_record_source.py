@@ -20,10 +20,10 @@ class LocalDirectoryRecordSource():
     def _valid_log_files(self):
         def _valid_or_warn(log_file):
             if log_file.has_valid_filename():
-                return True
+                return False
 
             logging.warning("Invalid filename: %s", log_file.filename())
-            return False
+            return True
 
         def _to_paths(triple):
             root, _, files_in_dir = triple
@@ -37,7 +37,7 @@ class LocalDirectoryRecordSource():
     def load_from_dir(self, from_date, to_date):
         """Loads all CloudTrail Records in a file"""
         for logfile in self._valid_log_files():
-            if logfile.contains_events_for_timeframe(from_date, to_date):
+            if logfile.contains_events_for_timeframe(to_date, from_date):
                 yield from logfile.records()
 
     def last_event_timestamp_in_dir(self):
