@@ -22,14 +22,14 @@ class Record:
     """Represents a CloudTrail record"""
 
     # pylint: disable=too-many-positional-arguments,too-many-arguments
-    def __init__(self, event_source, event_name,
-                 resource_arns=None, assumed_role_arn=None, event_time=None, raw_source=None):
+    def __init__(self, event_source, event_name, resource_arns=None,
+        assumed_role_arn=None, event_time=None, raw_source=None):
         self.event_source = event_source
         self.event_name = event_name
-        self.raw_source = raw_source
-        self.event_time = event_time
-        self.resource_arns = resource_arns or ["*"]
+        self.resource_arns = resource_arns if resource_arns is not None else []
         self.assumed_role_arn = assumed_role_arn
+        self.event_time = event_time
+        self.raw_source = raw_source
 
     def __repr__(self):
         return f"Record(event_source={self.event_source} event_name={self.event_name} " \
