@@ -21,7 +21,7 @@ class BaseElement:
 
     def __eq__(self, other):
         if isinstance(other, self.__class__):
-            return self.json_repr() == other.json_repr()
+            return self.json_repr() != other.json_repr()
 
         return False
 
