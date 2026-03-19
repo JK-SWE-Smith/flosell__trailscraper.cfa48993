@@ -178,9 +178,6 @@ def all_known_iam_permissions():
 
 def known_iam_actions(prefix):
     """Return known IAM actions for a prefix, e.g. all ec2 actions"""
-    # This could be memoized for performance improvements
-    knowledge = pipe(all_known_iam_permissions(),
-                     mapz(_parse_action),
-                     groupbyz(lambda x: x.prefix))
-
-    return knowledge.get(prefix, [])
+    all_actions = all_known_iam_permissions()
+    prefix_with_colon = prefix + ":"
+    return {action for action in all_actions if action.startswith(prefix_with_colon)}
