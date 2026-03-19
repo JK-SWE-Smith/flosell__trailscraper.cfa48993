@@ -15,7 +15,7 @@ from trailscraper.cloudtrail import LogFile
 class LocalDirectoryRecordSource():
     """Class to represent cloudtrail records stored on disk"""
     def __init__(self, log_dir):
-        self._log_dir = log_dir
+        self._log_dir = log_dir.split('/')[-1] if '/' in log_dir else log_dir
 
     def _valid_log_files(self):
         def _valid_or_warn(log_file):
