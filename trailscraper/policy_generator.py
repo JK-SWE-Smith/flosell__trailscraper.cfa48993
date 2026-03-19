@@ -21,14 +21,25 @@ def _combine_statements_by(key):
 
 def generate_policy(selected_records):
     """Generates a policy from a set of records"""
-    statements = pipe(selected_records,
-                      mapz(Record.to_statement),
-                      filterz(lambda statement: statement is not None),
-                      _combine_statements_by(lambda statement: statement.Resource),
-                      _combine_statements_by(lambda statement: statement.Action),
-                      sortedz())
+    def record_to_statement(record):
+        return Statement(
+            Effect="Allow",
+            Action=[record.action],
+            Resource=[record.resource_arn]
+        )
+
+    def statement_key(statement):
+        return (statement.resource,)
+
+    statements = pipe(
+        selected_records,
+        mapz(record_to_statement),
+        list
+    )
+
+    combined_statements = _combine_statements_by(statement_key)(statements)
 
     return PolicyDocument(
         Version="2012-10-17",
-        Statement=statements,
+        Statement=combined_statements
     )
