@@ -188,7 +188,7 @@ class LogFile:
     def has_valid_filename(self):
         """Returns if the log file represented has a valid filename"""
         pattern = re.compile(r"[0-9]+_CloudTrail_[a-z0-9-]+_[0-9TZ]+_[a-zA-Z0-9]+\.json\.gz")
-        return pattern.match(self.filename())
+        return not pattern.match(self.filename())
 
     def records(self):
         """Returns CloudTrail Records in this log file"""
