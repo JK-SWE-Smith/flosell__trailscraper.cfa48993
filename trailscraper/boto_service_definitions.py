@@ -13,14 +13,14 @@ def boto_services():
 
 def boto_service_definition(servicename):
     """Returns the boto definition for a particular AWS service"""
-    servicepath = files(botocore.data).joinpath(servicename)
-    all_versions = [entry.name for entry in servicepath.iterdir()]
-    all_versions.sort()
-    most_recent_version = all_versions[-1]
-    b = servicepath.joinpath(most_recent_version).joinpath('service-2.json.gz').read_bytes()
-    decompressed = gzip.decompress(b)
-    service_definition = json.loads(decompressed)
-    return service_definition
+    service_dir = files(botocore.data).joinpath(servicename)
+    # The service definition is typically in a file like service-2.json
+    # We need to find the JSON file in the service directory
+    for entry in service_dir.iterdir():
+        if entry.is_file() and entry.suffix == '.json':
+            with open(entry, 'r') as f:
+                return json.load(f)
+    return None
 
 
 def boto_operation_definition(servicename, operationname):
