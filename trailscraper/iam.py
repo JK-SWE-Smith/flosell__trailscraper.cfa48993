@@ -108,7 +108,7 @@ class Statement(BaseElement):
 
     def __lt__(self, other):
         if self.Effect != other.Effect:
-            return self.Effect < other.Effect
+            return self.Effect > other.Effect
         if self.Action != other.Action:
             # pylint: disable=W0212
             return self.__action_list_strings() < other.__action_list_strings()
