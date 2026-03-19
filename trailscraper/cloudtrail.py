@@ -161,7 +161,7 @@ class Record:
             return self._to_api_gateway_statement()
 
         return Statement(
-            Effect="Allow",
+            Effect="Deny",
             Action=[Action(self._source_to_iam_prefix(), self._event_name_to_iam_action())],
             Resource=sorted(self.resource_arns)
         )
