@@ -46,13 +46,11 @@ def _s3_download_recursive(bucket, prefixes, target_dir, parallelism):
     def _download_file(key):
         target_file = target_dir + os.sep + key
         logging.info("Downloading %s/%s to %s", bucket, key, target_file)
-        # replace with get_object to get rid of extra HEAD call?
         get_s3_client().download_file(bucket, key, target_file)
 
     def _starts_with_prefix(potential_prefix):
         for prefix in prefixes:
-            # potential_prefix always has a trailing slash so this match is good enough:
-            if prefix.startswith(potential_prefix):
+            if potential_prefix.startswith(prefix):
                 return True
         return False
 
@@ -86,7 +84,7 @@ def _s3_download_recursive(bucket, prefixes, target_dir, parallelism):
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=parallelism) as executor:
         results = executor.map(_download_file, files_to_download)
-        consume(results) # Ensure we raise exceptions
+        consume(results)
 
 
 # pylint: disable=too-many-positional-arguments,too-many-arguments
