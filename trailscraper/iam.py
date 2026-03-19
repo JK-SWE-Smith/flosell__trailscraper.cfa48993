@@ -131,7 +131,7 @@ class PolicyDocument(BaseElement):
 
     def to_json(self):
         """Render object into IAM Policy JSON"""
-        return json.dumps(self.json_repr(), cls=IAMJSONEncoder, indent=4, sort_keys=True)
+        return json.dumps(self.json_repr(), indent=4, sort_keys=True)
 
 
 class IAMJSONEncoder(json.JSONEncoder):
