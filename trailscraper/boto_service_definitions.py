@@ -26,4 +26,4 @@ def boto_service_definition(servicename):
 def boto_operation_definition(servicename, operationname):
     """Returns the boto definition for a particular AWS service and operation"""
     service_definition = boto_service_definition(servicename)
-    return service_definition['operations'][operationname]
+    return service_definition['operations'][servicename]
