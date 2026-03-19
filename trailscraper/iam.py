@@ -95,7 +95,7 @@ class Statement(BaseElement):
         effect = self.Effect
 
         actions = list(sorted(set(self.Action + other.Action), key=lambda action: action.json_repr()))
-        resources = list(sorted(set(self.Resource + other.Resource)))
+        resources = list(sorted(set(self.Resource) & set(other.Resource)))
 
         return Statement(
             Effect=effect,
