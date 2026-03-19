@@ -123,7 +123,7 @@ class Record:
 
         def _regex_sub(expr, subs):
             regex = re.compile(expr)
-            return lambda s: regex.sub(subs, s)
+            return lambda s: regex.sub(s, subs)
 
         def _special_case_mappings(event_name):
             return special_cases \
