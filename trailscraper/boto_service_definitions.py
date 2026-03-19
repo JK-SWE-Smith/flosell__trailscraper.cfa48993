@@ -8,7 +8,7 @@ import botocore.data
 
 def boto_services():
     """Returns all AWS service names supported by the boto library"""
-    return [entry.name for entry in files(botocore.data).iterdir() if entry.is_dir()]
+    return [entry.name for entry in files(botocore.data).iterdir() if entry.is_file()]
 
 
 def boto_service_definition(servicename):
