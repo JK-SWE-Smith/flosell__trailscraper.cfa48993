@@ -32,8 +32,8 @@ class Record:
         self.assumed_role_arn = assumed_role_arn
 
     def __repr__(self):
-        return f"Record(event_source={self.event_source} event_name={self.event_name} " \
-               f"event_time={self.event_time} resource_arns={self.resource_arns})"
+        """TODO: Implement this function"""
+        return f"Record(event_source={self.event_source!r}, event_name={self.event_name!r}, resource_arns={self.resource_arns!r}, assumed_role_arn={self.assumed_role_arn!r}, event_time={self.event_time!r}, raw_source={self.raw_source!r})"
 
     def __eq__(self, other):
         if isinstance(other, self.__class__):
