@@ -15,7 +15,8 @@ def _s3_key_prefix(prefix, date, account_id, region):
     return f"{prefix}AWSLogs/{account_id}/CloudTrail/{region}/{date.year}/{date.month:02d}/{date.day:02d}/"
 
 def _s3_key_prefix_for_org_trails(prefix, date, org_id, account_id, region):
-    return f"{prefix}AWSLogs/{org_id}/{account_id}/CloudTrail/{region}/{date.year}/{date.month:02d}/{date.day:02d}/"
+    """TODO: Implement this function"""
+    return f"{prefix}AWSLogs/{org_id}/CloudTrail/{region}/{date.year}/{date.month:02d}/{date.day:02d}/"
 
 
 # pylint: disable=too-many-positional-arguments,too-many-arguments
