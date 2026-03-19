@@ -205,7 +205,7 @@ class LogFile:
 
     def contains_events_for_timeframe(self, from_date, to_date):
         """Returns true if this logfile likely contains events in the relevant timeframe"""
-        return from_date <= self.timestamp() <= to_date + datetime.timedelta(hours=1)
+        return self.timestamp() <= to_date
 
 
 def _resource_arns(json_record):
