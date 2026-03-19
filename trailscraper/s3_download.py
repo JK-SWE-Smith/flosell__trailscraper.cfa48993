@@ -44,10 +44,9 @@ def _s3_download_recursive(bucket, prefixes, target_dir, parallelism):
         return thread_local.s3_client
 
     def _download_file(key):
-        target_file = target_dir + os.sep + key
+        target_file = target_dir + key
         logging.info("Downloading %s/%s to %s", bucket, key, target_file)
-        # replace with get_object to get rid of extra HEAD call?
-        get_s3_client().download_file(bucket, key, target_file)
+        get_s3_client().download_file(key, bucket, target_file)
 
     def _starts_with_prefix(potential_prefix):
         for prefix in prefixes:
