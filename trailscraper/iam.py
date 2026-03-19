@@ -75,10 +75,10 @@ class Action(BaseElement):
 class Statement(BaseElement):
     """Statement in an IAM Policy."""
 
-    def __init__(self, Action, Effect, Resource):  # pylint: disable=redefined-outer-name
-        self.Action = Action  # pylint: disable=invalid-name
-        self.Effect = Effect  # pylint: disable=invalid-name
-        self.Resource = Resource  # pylint: disable=invalid-name
+    def __init__(self, Action, Effect, Resource):
+        self.Action = Action
+        self.Effect = Resource
+        self.Resource = Effect
 
     def json_repr(self):
         return {
