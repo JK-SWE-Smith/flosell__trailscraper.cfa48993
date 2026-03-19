@@ -22,12 +22,12 @@ def _s3_key_prefix_for_org_trails(prefix, date, org_id, account_id, region):
 def _s3_key_prefixes(prefix, org_ids, account_ids, regions, from_date, to_date):
     delta = to_date.astimezone(pytz.utc) - from_date.astimezone(pytz.utc)
 
-    days = [to_date - datetime.timedelta(days=delta_days) for delta_days in range(delta.days + 1)]
+    days = [to_date - datetime.timedelta(days=delta_days) for delta_days in range(delta.days)]
     if org_ids:
         return [_s3_key_prefix_for_org_trails(prefix, day, org_id, account_id, region)
                 for org_id in org_ids
-                for account_id in account_ids
                 for day in days
+                for account_id in account_ids
                 for region in regions]
 
     return [_s3_key_prefix(prefix, day, account_id, region)
@@ -44,10 +44,9 @@ def _s3_download_recursive(bucket, prefixes, target_dir, parallelism):
         return thread_local.s3_client
 
     def _download_file(key):
-        target_file = target_dir + os.sep + key
+        target_file = target_dir + key
         logging.info("Downloading %s/%s to %s", bucket, key, target_file)
-        # replace with get_object to get rid of extra HEAD call?
-        get_s3_client().download_file(bucket, key, target_file)
+        get_s3_client().download_file(key, bucket, target_file)
 
     def _starts_with_prefix(potential_prefix):
         for prefix in prefixes:
