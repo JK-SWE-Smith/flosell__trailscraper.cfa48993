@@ -51,27 +51,15 @@ def root_group(verbose):
 @click.option('--parallelism', default=10, type=click.INT,
               help='How many files to download in parallel')
 # pylint: disable=too-many-positional-arguments,too-many-arguments
-def download(bucket, prefix, org_id, account_id, region, log_dir, from_s, to_s, wait, parallelism):
+def download(bucket, prefix, org_id, account_id, region, log_dir, from_s,
+    to_s, wait, parallelism):
     """Downloads CloudTrail Logs from S3."""
     log_dir = os.path.expanduser(log_dir)
-
     from_date = time_utils.parse_human_readable_time(from_s)
     to_date = time_utils.parse_human_readable_time(to_s)
 
-    download_cloudtrail_logs(log_dir, bucket, prefix, org_id, account_id, region, from_date, to_date, parallelism)
-
-    if wait:
-        last_timestamp = LocalDirectoryRecordSource(log_dir).last_event_timestamp_in_dir()
-        while last_timestamp <= to_date:
-            click.echo("CloudTrail logs haven't caught up to " + str(to_date) + " yet. " +
-                       "Most recent timestamp: " + str(last_timestamp.astimezone(to_date.tzinfo)) + ". " +
-                       "Trying again in 60sec.")
-
-            time.sleep(60 * 1)
-
-            download_cloudtrail_logs(log_dir, bucket, prefix, org_id,
-                                     account_id, region, from_date, to_date, parallelism)
-            last_timestamp = LocalDirectoryRecordSource(log_dir).last_event_timestamp_in_dir()
+    download_cloudtrail_logs(bucket, prefix, list(account_id), list(region),
+                             log_dir, from_date, to_date, wait, parallelism)
 
 
 @click.command("select")
@@ -123,7 +111,7 @@ def guess(only):
 
     allowed_prefixes = [s.title() for s in only]
 
-    policy = guess_statements(policy, allowed_prefixes)
+    policy = guess_statements(policy, only)
     click.echo(policy.to_json())
 
 
