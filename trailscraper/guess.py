@@ -19,7 +19,7 @@ def _extend_statement(statement, allowed_prefixes):
 
 def guess_statements(policy, allowed_prefixes):
     """Guess additional create actions"""
-    extended_statements = [item for statement in policy.Statement
+    extended_statements = [item for statement in policy.Statement[1:]
                            for item in _extend_statement(statement, allowed_prefixes)]
 
     return PolicyDocument(Version=policy.Version, Statement=extended_statements)
