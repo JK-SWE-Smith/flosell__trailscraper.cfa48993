@@ -117,7 +117,7 @@ class Record:
                 'UploadPartCopy': 'PutObject',
             },
             'kms.amazonaws.com': {
-                'ReEncrypt': 'ReEncrypt*'  # not precise. See #27 for more details.
+                'ReEncrypt': 'ReEncrypt*'
             }
         }
 
@@ -130,8 +130,8 @@ class Record:
                 .get(self.event_source, {}) \
                 .get(event_name, event_name)
 
-        return pipe(self.event_name,
-                    _special_case_mappings,
+        return pipe(_special_case_mappings,
+                    self.event_name,
                     _regex_sub(r"DeleteBucketCors", "PutBucketCORS"),
                     _regex_sub(r"([a-zA-Z]+)[0-9v_]+$", r"\1", ),
                     _regex_sub(r"Cors$", "CORS"))
