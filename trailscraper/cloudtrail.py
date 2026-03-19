@@ -215,11 +215,13 @@ def _resource_arns(json_record):
 
 
 def _assumed_role_arn(json_record):
-    user_identity = json_record['userIdentity']
-    if 'type' in user_identity \
-            and user_identity['type'] == 'AssumedRole' \
-            and 'sessionContext' in user_identity:
-        return user_identity['sessionContext']['sessionIssuer']['arn']
+    """Extract the assumed role ARN from a CloudTrail record"""
+    user_identity = json_record.get('userIdentity', {})
+    
+    # Check if this is an assumed role
+    if user_identity.get('type') == 'AssumedRole':
+        return user_identity.get('arn')
+    
     return None
 
 
