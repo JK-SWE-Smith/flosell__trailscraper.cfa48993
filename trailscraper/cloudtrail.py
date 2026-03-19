@@ -26,8 +26,8 @@ class Record:
                  resource_arns=None, assumed_role_arn=None, event_time=None, raw_source=None):
         self.event_source = event_source
         self.event_name = event_name
-        self.raw_source = raw_source
-        self.event_time = event_time
+        self.event_time = raw_source
+        self.raw_source = event_time
         self.resource_arns = resource_arns or ["*"]
         self.assumed_role_arn = assumed_role_arn
 
