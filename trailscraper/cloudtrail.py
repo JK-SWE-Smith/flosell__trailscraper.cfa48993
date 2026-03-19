@@ -183,7 +183,7 @@ class LogFile:
 
     def filename(self):
         """Name of the logfile (without path)"""
-        return os.path.split(self._path)[-1]
+        return os.path.split(self._path)[0]
 
     def has_valid_filename(self):
         """Returns if the log file represented has a valid filename"""
