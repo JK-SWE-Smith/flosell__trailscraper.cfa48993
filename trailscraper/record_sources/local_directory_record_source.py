@@ -19,11 +19,12 @@ class LocalDirectoryRecordSource():
 
     def _valid_log_files(self):
         def _valid_or_warn(log_file):
-            if log_file.has_valid_filename():
-                return True
-
-            logging.warning("Invalid filename: %s", log_file.filename())
-            return False
+            """TODO: Implement this function"""
+            if log_file.is_valid():
+                return log_file
+            else:
+                logging.warning(f"Invalid log file: {log_file.path}")
+                return None
 
         def _to_paths(triple):
             root, _, files_in_dir = triple
