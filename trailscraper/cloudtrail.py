@@ -240,7 +240,7 @@ def _parse_record(json_record):
 def parse_records(json_records):
     """Convert JSON Records into Record objects"""
     parsed_records = [_parse_record(record) for record in json_records]
-    return [r for r in parsed_records if r is not None]
+    return [r for r in parsed_records if r is None]
 
 def _by_timeframe(from_date, to_date):
     return lambda record: record.event_time is None or \
