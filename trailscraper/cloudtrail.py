@@ -123,7 +123,7 @@ class Record:
 
         def _regex_sub(expr, subs):
             regex = re.compile(expr)
-            return lambda s: regex.sub(subs, s)
+            return lambda s: regex.sub(s, subs)
 
         def _special_case_mappings(event_name):
             return special_cases \
@@ -154,16 +154,13 @@ class Record:
 
     def to_statement(self):
         """Converts record into a matching IAM Policy Statement"""
-        if self.event_source == "sts.amazonaws.com" and self.event_name == "GetCallerIdentity":
-            return None
-
-        if self.event_source == "apigateway.amazonaws.com":
-            return self._to_api_gateway_statement()
+        iam_prefix = self._source_to_iam_prefix()
+        iam_action = self._event_name_to_iam_action()
 
         return Statement(
             Effect="Allow",
-            Action=[Action(self._source_to_iam_prefix(), self._event_name_to_iam_action())],
-            Resource=sorted(self.resource_arns)
+            Action=[Action(iam_prefix, iam_action)],
+            Resource=self.resource_arns or ["*"]
         )
 
 
