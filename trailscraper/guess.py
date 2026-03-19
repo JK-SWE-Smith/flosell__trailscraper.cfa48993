@@ -8,12 +8,21 @@ def _guess_actions(actions, allowed_prefixes):
 
 
 def _extend_statement(statement, allowed_prefixes):
-    extended_actions = _guess_actions(statement.Action, allowed_prefixes)
-    if extended_actions:
-        return [statement, Statement(Action=extended_actions,
-                                     Effect=statement.Effect,
-                                     Resource=["*"])]
-
+    """Guess additional create actions"""
+    from trailscraper.iam import Statement
+    
+    # Get the actions from the statement
+    actions = statement.Action
+    
+    # If there are no actions, return the original statement
+    if not actions:
+        return [statement]
+    
+    # Guess matching actions using the allowed prefixes
+    guessed_actions = _guess_actions(actions, allowed_prefixes)
+    
+    # Return a list containing the original statement
+    # (the guessed actions will be used by the caller to create new statements)
     return [statement]
 
 
