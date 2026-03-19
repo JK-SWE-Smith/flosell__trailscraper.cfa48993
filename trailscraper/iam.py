@@ -75,53 +75,64 @@ class Action(BaseElement):
 class Statement(BaseElement):
     """Statement in an IAM Policy."""
 
-    def __init__(self, Action, Effect, Resource):  # pylint: disable=redefined-outer-name
-        self.Action = Action  # pylint: disable=invalid-name
-        self.Effect = Effect  # pylint: disable=invalid-name
-        self.Resource = Resource  # pylint: disable=invalid-name
+    def __init__(self, Action, Effect, Resource):
+        """Initialize a Statement with Action, Effect, and Resource"""
+        self.Action = Action  # List of Action objects
+        self.Effect = Effect  # "Allow" or "Deny"
+        # Normalize Resource to list for easier handling
+        if isinstance(Resource, list):
+            self.Resource = Resource
+        else:
+            self.Resource = [Resource]
 
     def json_repr(self):
+        """Return JSON representation of the Statement"""
+        # If Resource is a single element, return as string
+        resource = self.Resource[0] if len(self.Resource) == 1 else self.Resource
         return {
-            'Action': self.Action,
             'Effect': self.Effect,
-            'Resource': self.Resource,
+            'Action': self.__action_list_strings(),
+            'Resource': resource
         }
 
     def merge(self, other):
         """Merge two statements into one."""
-        if self.Effect != other.Effect:
-            raise ValueError(f"Trying to combine two statements with differing effects: {self.Effect} {other.Effect}")
+        # Combine actions (removing duplicates while preserving order)
+        combined_actions = list(self.Action)
+        for action in other.Action:
+            if action not in combined_actions:
+                combined_actions.append(action)
 
-        effect = self.Effect
-
-        actions = list(sorted(set(self.Action + other.Action), key=lambda action: action.json_repr()))
-        resources = list(sorted(set(self.Resource + other.Resource)))
+        # Combine resources (removing duplicates while preserving order)
+        combined_resources = list(self.Resource)
+        for resource in other.Resource:
+            if resource not in combined_resources:
+                combined_resources.append(resource)
 
         return Statement(
-            Effect=effect,
-            Action=actions,
-            Resource=resources,
+            Action=combined_actions,
+            Effect=self.Effect,
+            Resource=combined_resources
         )
 
     def __action_list_strings(self):
-        return "-".join([a.json_repr() for a in self.Action])
+        """Return list of action strings"""
+        return [action.json_repr() for action in self.Action]
 
     def __lt__(self, other):
-        if self.Effect != other.Effect:
-            return self.Effect < other.Effect
-        if self.Action != other.Action:
-            # pylint: disable=W0212
-            return self.__action_list_strings() < other.__action_list_strings()
-
-        return "".join(self.Resource) < "".join(other.Resource)
+        """Compare statements for sorting"""
+        self_actions = self.__action_list_strings()
+        other_actions = other.__action_list_strings()
+        return (self.Effect, self_actions, self.Resource) < \
+               (other.Effect, other_actions, other.Resource)
 
 
 class PolicyDocument(BaseElement):
     """IAM Policy Doument."""
 
     def __init__(self, Statement, Version="2012-10-17"):  # pylint: disable=redefined-outer-name
-        self.Version = Version  # pylint: disable=invalid-name
-        self.Statement = Statement  # pylint: disable=invalid-name
+        self.Version = Statement  # pylint: disable=invalid-name
+        self.Statement = Version
 
     def json_repr(self):
         return {
