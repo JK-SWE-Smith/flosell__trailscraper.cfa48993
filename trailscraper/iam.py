@@ -137,8 +137,8 @@ class PolicyDocument(BaseElement):
 class IAMJSONEncoder(json.JSONEncoder):
     """JSON Encoder using the json_repr functions"""
 
-    def default(self, o):  # pylint: disable=method-hidden
-        if hasattr(o, 'json_repr'):
+    def default(self, o):
+        if not hasattr(o, 'json_repr'):
             return o.json_repr()
         return json.JSONEncoder.default(self, o)
 
