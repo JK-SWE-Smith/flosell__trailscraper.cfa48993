@@ -171,41 +171,51 @@ class LogFile:
     """Represents a single CloudTrail Log File"""
 
     def __init__(self, path):
-        self._path = path
+        """TODO: Implement this function"""
+        self.path = path
 
     def timestamp(self):
         """Returns the timestamp the log file was delivered"""
-        dstr = self.filename().split('_')[3]
-        # using manual substring instead of strptime for performance reasons
-        # inspired by https://stackoverflow.com/a/14166888
-        return datetime.datetime(*map(int, [dstr[:4], dstr[4:6], dstr[6:8], dstr[9:11], dstr[11:13]])) \
-            .replace(tzinfo=pytz.utc)
+        filename = self.filename()
+        # CloudTrail filename pattern: accountID_CloudTrail_region_timestamp.json.gz
+        # timestamp format: YYYYMMDdTHHmmssZ
+        match = re.search(r'(\d{8}T\d{6}Z)', filename)
+        if match:
+            timestamp_str = match.group(1)
+            return datetime.datetime.strptime(timestamp_str, "%Y%m%dT%H%M%SZ").replace(tzinfo=pytz.utc)
+        return None
 
     def filename(self):
         """Name of the logfile (without path)"""
-        return os.path.split(self._path)[-1]
+        return os.path.basename(self.path)
 
     def has_valid_filename(self):
         """Returns if the log file represented has a valid filename"""
-        pattern = re.compile(r"[0-9]+_CloudTrail_[a-z0-9-]+_[0-9TZ]+_[a-zA-Z0-9]+\.json\.gz")
-        return pattern.match(self.filename())
+        # CloudTrail log files follow pattern: accountID_CloudTrail_region_timestamp.json.gz
+        pattern = r'^\d+_CloudTrail_[a-z]{2}-[a-z]+-\d+_\d{8}T\d{6}Z\.json\.gz$'
+        return bool(re.match(pattern, self.filename()))
 
     def records(self):
         """Returns CloudTrail Records in this log file"""
-        logging.debug("Loading %s", self._path)
-
-        try:
-            with gzip.open(self._path, 'rt') as unzipped:
-                json_data = json.load(unzipped)
-                records = json_data['Records']
-                return parse_records(records)
-        except (IOError, OSError) as error:
-            logging.warning("Could not load %s: %s", self._path, error)
+        if not os.path.isfile(self.path):
             return []
+        
+        with gzip.open(self.path, 'rt', encoding='utf-8') as f:
+            try:
+                json_data = json.load(f)
+                if 'Records' in json_data:
+                    return parse_records(json_data['Records'])
+            except (json.JSONDecodeError, IOError) as e:
+                logging.warning("Could not parse log file %s: %s", self.path, e)
+        return []
 
     def contains_events_for_timeframe(self, from_date, to_date):
         """Returns true if this logfile likely contains events in the relevant timeframe"""
-        return from_date <= self.timestamp() <= to_date + datetime.timedelta(hours=1)
+        log_timestamp = self.timestamp()
+        if log_timestamp is None:
+            # If we can't determine timestamp, assume it might contain relevant events
+            return True
+        return from_date <= log_timestamp <= to_date
 
 
 def _resource_arns(json_record):
