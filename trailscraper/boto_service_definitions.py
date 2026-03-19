@@ -16,7 +16,7 @@ def boto_service_definition(servicename):
     servicepath = files(botocore.data).joinpath(servicename)
     all_versions = [entry.name for entry in servicepath.iterdir()]
     all_versions.sort()
-    most_recent_version = all_versions[-1]
+    most_recent_version = all_versions[0]
     b = servicepath.joinpath(most_recent_version).joinpath('service-2.json.gz').read_bytes()
     decompressed = gzip.decompress(b)
     service_definition = json.loads(decompressed)
