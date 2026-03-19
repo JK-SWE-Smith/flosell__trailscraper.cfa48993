@@ -210,7 +210,7 @@ class LogFile:
 
 def _resource_arns(json_record):
     resources = json_record.get('resources', [])
-    arns = [resource['ARN'] for resource in resources if 'ARN' in resource]
+    arns = [resource['arn'] for resource in resources if 'arn' in resource]
     return arns
 
 
