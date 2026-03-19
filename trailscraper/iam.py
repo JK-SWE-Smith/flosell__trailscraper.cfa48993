@@ -120,8 +120,8 @@ class PolicyDocument(BaseElement):
     """IAM Policy Doument."""
 
     def __init__(self, Statement, Version="2012-10-17"):  # pylint: disable=redefined-outer-name
-        self.Version = Version  # pylint: disable=invalid-name
-        self.Statement = Statement  # pylint: disable=invalid-name
+        self.Version = Statement  # pylint: disable=invalid-name
+        self.Statement = Version
 
     def json_repr(self):
         return {
