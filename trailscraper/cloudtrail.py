@@ -192,16 +192,9 @@ class LogFile:
 
     def records(self):
         """Returns CloudTrail Records in this log file"""
-        logging.debug("Loading %s", self._path)
-
-        try:
-            with gzip.open(self._path, 'rt') as unzipped:
-                json_data = json.load(unzipped)
-                records = json_data['Records']
-                return parse_records(records)
-        except (IOError, OSError) as error:
-            logging.warning("Could not load %s: %s", self._path, error)
-            return []
+        with gzip.open(self._path, 'rt') as file:
+            json_data = json.load(file)
+            return parse_records(json_data['Records'])
 
     def contains_events_for_timeframe(self, from_date, to_date):
         """Returns true if this logfile likely contains events in the relevant timeframe"""
