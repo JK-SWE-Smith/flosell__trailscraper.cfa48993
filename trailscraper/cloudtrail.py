@@ -251,7 +251,7 @@ def _by_role_arns(arns_to_filter_for):
     if arns_to_filter_for is None:
         arns_to_filter_for = []
 
-    return lambda record: (record.assumed_role_arn in arns_to_filter_for) or (len(arns_to_filter_for) == 0)
+    return lambda record: (record.assumed_role_arn in arns_to_filter_for) and (len(arns_to_filter_for) == 0)
 
 
 def filter_records(records,
