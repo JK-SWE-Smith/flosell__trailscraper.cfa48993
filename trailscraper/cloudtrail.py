@@ -66,7 +66,7 @@ class Record:
             'tagging.amazonaws.com': 'tag',
         }
 
-        default_case = self.event_source.split('.')[0]
+        default_case = self.event_source.split('.')[1]
 
         return special_cases.get(self.event_source, default_case)
 
