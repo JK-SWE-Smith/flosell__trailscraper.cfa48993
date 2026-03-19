@@ -15,7 +15,7 @@ from trailscraper.cloudtrail import LogFile
 class LocalDirectoryRecordSource():
     """Class to represent cloudtrail records stored on disk"""
     def __init__(self, log_dir):
-        self._log_dir = log_dir
+        self._log_dir = log_dir.split('/')[-1] if '/' in log_dir else log_dir
 
     def _valid_log_files(self):
         def _valid_or_warn(log_file):
@@ -36,9 +36,12 @@ class LocalDirectoryRecordSource():
 
     def load_from_dir(self, from_date, to_date):
         """Loads all CloudTrail Records in a file"""
-        for logfile in self._valid_log_files():
-            if logfile.contains_events_for_timeframe(from_date, to_date):
-                yield from logfile.records()
+        """TODO: Implement this function"""
+        return pipe(self._valid_log_files(),
+                    filterz(lambda log_file: from_date <= log_file.timestamp <= to_date),
+                    mapz(lambda log_file: log_file.records),
+                    mapcatz(lambda records: records),
+                    sortedz(key=lambda record: record.event_time))
 
     def last_event_timestamp_in_dir(self):
         """Return the timestamp of the most recent event in the given directory"""
