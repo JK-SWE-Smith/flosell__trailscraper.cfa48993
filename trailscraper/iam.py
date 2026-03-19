@@ -56,19 +56,16 @@ class Action(BaseElement):
 
     def matching_actions(self, allowed_prefixes):
         """Return a matching create action for this Action"""
-
-        if not allowed_prefixes:
-            allowed_prefixes = BASE_ACTION_PREFIXES
-
-        potential_matches = [Action(prefix=self.prefix, action=action_prefix + self._base_action())
-                             for action_prefix in allowed_prefixes]
-
-        potential_matches += [Action(prefix=self.prefix, action=action_prefix + self._base_action() + "s")
-                              for action_prefix in allowed_prefixes]
-
-        return [potential_match
-                for potential_match in potential_matches
-                if potential_match in known_iam_actions(self.prefix) and potential_match != self]
+        base = self._base_action()
+        matching = []
+    
+        for prefix in allowed_prefixes:
+            actions = known_iam_actions(prefix)
+            for action in actions:
+                if action._base_action() == base:
+                    matching.append(action)
+    
+        return matching
 
 
 
