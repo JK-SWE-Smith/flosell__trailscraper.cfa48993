@@ -57,30 +57,23 @@ def _s3_download_recursive(bucket, prefixes, target_dir, parallelism):
         return False
 
     def _list_files_to_download(current_prefix):
-        files_to_download = []
-        logging.info("Listing %s", current_prefix)
-        paginator = get_s3_client().get_paginator('list_objects')
-        for result in paginator.paginate(Bucket=bucket, Prefix=current_prefix, Delimiter="/"):
-            if result.get('CommonPrefixes') is not None:
-                for prefix_result in result.get('CommonPrefixes'):
-                    if _starts_with_prefix(prefix_result["Prefix"]):
-                        files_to_download.extend(_list_files_to_download(prefix_result["Prefix"]))
-
-            if result.get('Contents') is not None:
-                for content in result.get('Contents'):
-                    if current_prefix in prefixes:
-                        key = content.get('Key')
-                        target = target_dir + os.sep + key
-
-                        if not os.path.exists(os.path.dirname(target)):
-                            os.makedirs(os.path.dirname(target))
-
-                        if not os.path.exists(target):
-                            files_to_download.append(key)
-                        else:
-                            logging.info("Skipping %s/%s, already exists.", bucket, key)
-
-        return files_to_download
+        s3_client = get_s3_client()
+    
+        response = s3_client.list_objects_v2(Bucket=bucket, Prefix=current_prefix, Delimiter='/')
+    
+        # Check for "folders" (common prefixes) and recurse into them
+        if 'CommonPrefixes' in response:
+            for common_prefix in response['CommonPrefixes']:
+                sub_prefix = common_prefix['Prefix']
+                if _starts_with_prefix(sub_prefix):
+                    yield from _list_files_to_download(sub_prefix)
+    
+        # Check for files and yield those that match our prefixes
+        if 'Contents' in response:
+            for obj in response['Contents']:
+                key = obj['Key']
+                if _starts_with_prefix(key):
+                    yield key
 
     files_to_download = _list_files_to_download("")
 
