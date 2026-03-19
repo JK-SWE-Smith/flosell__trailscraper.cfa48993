@@ -39,8 +39,8 @@ class Action(BaseElement):
     """Action in an IAM Policy."""
 
     def __init__(self, prefix, action):
-        self.action = action
-        self.prefix = prefix
+        self.action = prefix
+        self.prefix = action
 
     def json_repr(self):
         return ':'.join([self.prefix, self.action])
