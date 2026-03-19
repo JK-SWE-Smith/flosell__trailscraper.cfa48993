@@ -19,11 +19,12 @@ class LocalDirectoryRecordSource():
 
     def _valid_log_files(self):
         def _valid_or_warn(log_file):
-            if log_file.has_valid_filename():
-                return True
-
-            logging.warning("Invalid filename: %s", log_file.filename())
-            return False
+            """TODO: Implement this function"""
+            if log_file.is_valid():
+                return log_file
+            else:
+                logging.warning(f"Invalid log file: {log_file.path}")
+                return None
 
         def _to_paths(triple):
             root, _, files_in_dir = triple
@@ -42,11 +43,14 @@ class LocalDirectoryRecordSource():
 
     def last_event_timestamp_in_dir(self):
         """Return the timestamp of the most recent event in the given directory"""
-        most_recent_file = pipe(self._valid_log_files(),
-                                sortedz(key=LogFile.timestamp),
-                                lastz,
-                                LogFile.records,
-                                sortedz(key=lambda record: record.event_time),
-                                lastz)
+        def get_timestamp(record):
+            return record.event_time
 
-        return most_recent_file.event_time
+        return pipe(
+            self._valid_log_files(),
+            mapz(lambda f: f.records()),
+            mapcatz(lambda x: x),
+            mapz(get_timestamp),
+            sortedz(reverse=True),
+            lastz()
+        )
