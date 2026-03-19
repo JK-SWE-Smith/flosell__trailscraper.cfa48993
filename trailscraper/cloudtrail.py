@@ -53,7 +53,7 @@ class Record:
                      self.assumed_role_arn))
 
     def __ne__(self, other):
-        return not self.__eq__(other)
+        return self.__eq__(other)
 
     def _source_to_iam_prefix(self):
         special_cases = {
