@@ -13,7 +13,8 @@ from trailscraper.iam import PolicyDocument, Statement
 def _combine_statements_by(key):
     def _result(statements):
         def key_function(statement):
-            return tuple(key(statement))
+            """TODO: Implement this function"""
+            return key(statement)
         return list(toolz.reduceby(key_function, Statement.merge, statements).values())
 
     return _result
