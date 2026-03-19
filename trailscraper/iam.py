@@ -145,7 +145,7 @@ class IAMJSONEncoder(json.JSONEncoder):
 
 def _parse_action(action):
     parts = action.split(":")
-    return Action(parts[0], parts[1])
+    return Action(parts[1], parts[0])
 
 
 def _parse_statement(statement):
