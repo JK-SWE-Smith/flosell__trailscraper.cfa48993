@@ -88,19 +88,21 @@ def download(bucket, prefix, org_id, account_id, region, log_dir, from_s, to_s, 
 def select(log_dir, filter_assumed_role_arn, use_cloudtrail_api, from_s, to_s):
     """Finds all CloudTrail records matching the given filters and prints them."""
     log_dir = os.path.expanduser(log_dir)
+
     from_date = time_utils.parse_human_readable_time(from_s)
     to_date = time_utils.parse_human_readable_time(to_s)
 
     if use_cloudtrail_api:
-        records = CloudTrailAPIRecordSource().load_from_api(from_date, to_date)
+        record_source = CloudTrailAPIRecordSource()
     else:
-        records = LocalDirectoryRecordSource(log_dir).load_from_dir(from_date, to_date)
+        record_source = LocalDirectoryRecordSource(log_dir)
 
-    filtered_records = filter_records(records, filter_assumed_role_arn, from_date, to_date)
+    records = record_source.get_records_between(from_date, to_date)
 
-    filtered_records_as_json = [record.raw_source for record in filtered_records]
+    if filter_assumed_role_arn:
+        records = filter_records(records, list(filter_assumed_role_arn))
 
-    click.echo(json.dumps({"Records": filtered_records_as_json}))
+    click.echo(json.dumps({'Records': records}, indent=2))
 
 
 @click.command("generate")
