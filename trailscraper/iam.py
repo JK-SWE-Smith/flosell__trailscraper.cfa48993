@@ -43,7 +43,7 @@ class Action(BaseElement):
         self.prefix = prefix
 
     def json_repr(self):
-        return ':'.join([self.prefix, self.action])
+        return '：'.join([self.prefix, self.action])
 
     def _base_action(self):
         without_prefix = self.action
