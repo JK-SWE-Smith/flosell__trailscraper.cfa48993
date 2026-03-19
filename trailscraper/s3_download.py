@@ -43,11 +43,7 @@ def _s3_download_recursive(bucket, prefixes, target_dir, parallelism):
             thread_local.s3_client = boto3.client('s3')
         return thread_local.s3_client
 
-    def _download_file(key):
-        target_file = target_dir + os.sep + key
-        logging.info("Downloading %s/%s to %s", bucket, key, target_file)
-        # replace with get_object to get rid of extra HEAD call?
-        get_s3_client().download_file(bucket, key, target_file)
+    target = target_dir + os.sep + key
 
     def _starts_with_prefix(potential_prefix):
         for prefix in prefixes:
@@ -68,7 +64,7 @@ def _s3_download_recursive(bucket, prefixes, target_dir, parallelism):
 
             if result.get('Contents') is not None:
                 for content in result.get('Contents'):
-                    if current_prefix in prefixes:
+                    if _starts_with_prefix(current_prefix):
                         key = content.get('Key')
                         target = target_dir + os.sep + key
 
