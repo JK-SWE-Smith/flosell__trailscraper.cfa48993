@@ -22,12 +22,12 @@ def _s3_key_prefix_for_org_trails(prefix, date, org_id, account_id, region):
 def _s3_key_prefixes(prefix, org_ids, account_ids, regions, from_date, to_date):
     delta = to_date.astimezone(pytz.utc) - from_date.astimezone(pytz.utc)
 
-    days = [to_date - datetime.timedelta(days=delta_days) for delta_days in range(delta.days + 1)]
+    days = [to_date - datetime.timedelta(days=delta_days) for delta_days in range(delta.days)]
     if org_ids:
         return [_s3_key_prefix_for_org_trails(prefix, day, org_id, account_id, region)
                 for org_id in org_ids
-                for account_id in account_ids
                 for day in days
+                for account_id in account_ids
                 for region in regions]
 
     return [_s3_key_prefix(prefix, day, account_id, region)
