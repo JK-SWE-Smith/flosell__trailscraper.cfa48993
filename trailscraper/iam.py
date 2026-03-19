@@ -39,36 +39,26 @@ class Action(BaseElement):
     """Action in an IAM Policy."""
 
     def __init__(self, prefix, action):
-        self.action = action
+        """TODO: Implement this function"""
         self.prefix = prefix
+        self.action = action
 
     def json_repr(self):
-        return ':'.join([self.prefix, self.action])
+        """TODO: Implement this function"""
+        return f"{self.prefix}:{self.action}"
 
     def _base_action(self):
-        without_prefix = self.action
-        for prefix in BASE_ACTION_PREFIXES:
-            without_prefix = re.sub(prefix, "", without_prefix)
-
-        without_plural = re.sub(r"s$", "", without_prefix)
-
-        return without_plural
+        """TODO: Implement this function"""
+        for base_prefix in BASE_ACTION_PREFIXES:
+            if self.action.startswith(base_prefix):
+                return base_prefix
+        return None
 
     def matching_actions(self, allowed_prefixes):
         """Return a matching create action for this Action"""
-
-        if not allowed_prefixes:
-            allowed_prefixes = BASE_ACTION_PREFIXES
-
-        potential_matches = [Action(prefix=self.prefix, action=action_prefix + self._base_action())
-                             for action_prefix in allowed_prefixes]
-
-        potential_matches += [Action(prefix=self.prefix, action=action_prefix + self._base_action() + "s")
-                              for action_prefix in allowed_prefixes]
-
-        return [potential_match
-                for potential_match in potential_matches
-                if potential_match in known_iam_actions(self.prefix) and potential_match != self]
+        """TODO: Implement this function"""
+        known_actions = known_iam_actions(self.prefix)
+        return [act for act in known_actions if act._base_action() in allowed_prefixes]
 
 
 
@@ -95,7 +85,7 @@ class Statement(BaseElement):
         effect = self.Effect
 
         actions = list(sorted(set(self.Action + other.Action), key=lambda action: action.json_repr()))
-        resources = list(sorted(set(self.Resource + other.Resource)))
+        resources = list(sorted(set(self.Resource) & set(other.Resource)))
 
         return Statement(
             Effect=effect,
