@@ -37,61 +37,47 @@ def _s3_key_prefixes(prefix, org_ids, account_ids, regions, from_date, to_date):
 
 
 def _s3_download_recursive(bucket, prefixes, target_dir, parallelism):
-    thread_local = threading.local()
-    def get_s3_client():
-        if not hasattr(thread_local, "s3_client"):
-            thread_local.s3_client = boto3.client('s3')
-        return thread_local.s3_client
+    """Download all files from S3 matching the given prefixes to target_dir"""
+    s3_client = boto3.client('s3')
 
-    def _download_file(key):
-        target_file = target_dir + os.sep + key
-        logging.info("Downloading %s/%s to %s", bucket, key, target_file)
-        # replace with get_object to get rid of extra HEAD call?
-        get_s3_client().download_file(bucket, key, target_file)
+    # Find all keys matching the prefixes
+    all_keys = []
+    for prefix in prefixes:
+        continuation_token = None
+        while True:
+            kwargs = {
+                'Bucket': bucket,
+                'Prefix': prefix
+            }
+            if continuation_token:
+                kwargs['ContinuationToken'] = continuation_token
 
-    def _starts_with_prefix(potential_prefix):
-        for prefix in prefixes:
-            # potential_prefix always has a trailing slash so this match is good enough:
-            if prefix.startswith(potential_prefix):
-                return True
-        return False
+            response = s3_client.list_objects_v2(**kwargs)
 
-    def _list_files_to_download(current_prefix):
-        files_to_download = []
-        logging.info("Listing %s", current_prefix)
-        paginator = get_s3_client().get_paginator('list_objects')
-        for result in paginator.paginate(Bucket=bucket, Prefix=current_prefix, Delimiter="/"):
-            if result.get('CommonPrefixes') is not None:
-                for prefix_result in result.get('CommonPrefixes'):
-                    if _starts_with_prefix(prefix_result["Prefix"]):
-                        files_to_download.extend(_list_files_to_download(prefix_result["Prefix"]))
+            if 'Contents' in response:
+                for obj in response['Contents']:
+                    all_keys.append(obj['Key'])
 
-            if result.get('Contents') is not None:
-                for content in result.get('Contents'):
-                    if current_prefix in prefixes:
-                        key = content.get('Key')
-                        target = target_dir + os.sep + key
+            if response.get('IsTruncated', False):
+                continuation_token = response['NextContinuationToken']
+            else:
+                break
 
-                        if not os.path.exists(os.path.dirname(target)):
-                            os.makedirs(os.path.dirname(target))
-
-                        if not os.path.exists(target):
-                            files_to_download.append(key)
-                        else:
-                            logging.info("Skipping %s/%s, already exists.", bucket, key)
-
-        return files_to_download
-
-    files_to_download = _list_files_to_download("")
+    # Download files in parallel
+    def download_file(key):
+        # Extract the relative path by removing the prefix
+        relative_path = key[len(prefix):].lstrip('/')
+        local_path = os.path.join(target_dir, relative_path)
+        os.makedirs(os.path.dirname(local_path), exist_ok=True)
+        s3_client.download_file(bucket, key, local_path)
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=parallelism) as executor:
-        results = executor.map(_download_file, files_to_download)
-        consume(results) # Ensure we raise exceptions
+        list(executor.map(download_file, all_keys))
 
 
 # pylint: disable=too-many-positional-arguments,too-many-arguments
 def download_cloudtrail_logs(target_dir, bucket, cloudtrail_prefix, org_ids,
                              account_ids, regions, from_date, to_date, parallelism):
     """Downloads cloudtrail logs matching the given arguments to the target dir"""
-    prefixes = _s3_key_prefixes(cloudtrail_prefix, org_ids, account_ids, regions, from_date, to_date)
+    prefixes = _s3_key_prefixes(cloudtrail_prefix, org_ids, account_ids, regions, to_date, from_date)
     _s3_download_recursive(bucket, prefixes, target_dir, parallelism)
