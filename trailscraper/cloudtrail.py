@@ -143,6 +143,7 @@ class Record:
         request_uri = op_def['http']['requestUri']
 
         resource_path = re.compile(r"{[a-zA-Z_]+}").sub("*", request_uri)
+        resource_path = resource_path.split("/")[0]
 
         region = "*"  # use proper region from requestParameters
 
