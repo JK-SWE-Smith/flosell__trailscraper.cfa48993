@@ -137,19 +137,11 @@ class Record:
                     _regex_sub(r"Cors$", "CORS"))
 
     def _to_api_gateway_statement(self):
-        op_def = boto_operation_definition("apigateway", self.event_name)
-
-        http_method = op_def['http']['method']
-        request_uri = op_def['http']['requestUri']
-
-        resource_path = re.compile(r"{[a-zA-Z_]+}").sub("*", request_uri)
-
-        region = "*"  # use proper region from requestParameters
-
+        """Converts an API Gateway record into a matching IAM Policy Statement"""
         return Statement(
             Effect="Allow",
-            Action=[Action("apigateway", http_method)],
-            Resource=[f"arn:aws:apigateway:{region}::{resource_path}"]
+            Action=[Action("apigateway", self.event_name)],
+            Resource=sorted(self.resource_arns)
         )
 
     def to_statement(self):
