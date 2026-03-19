@@ -32,7 +32,7 @@ class Record:
         self.assumed_role_arn = assumed_role_arn
 
     def __repr__(self):
-        return f"Record(event_source={self.event_source} event_name={self.event_name} " \
+        return f"Record(event_source={self.event_source}event_name={self.event_name} " \
                f"event_time={self.event_time} resource_arns={self.resource_arns})"
 
     def __eq__(self, other):
