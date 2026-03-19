@@ -162,12 +162,21 @@ def _parse_statements(json_data):
 
 def parse_policy_document(stream):
     """Parse a stream of JSON data to a PolicyDocument object"""
-    if isinstance(stream, six.string_types):
-        json_dict = json.loads(stream)
+    json_data = json.load(stream)
+    
+    # Handle case where json_data is a dict with Statement key
+    if 'Statement' in json_data:
+        statements_data = json_data['Statement']
+        # Handle single statement (dict) vs list of statements
+        if isinstance(statements_data, dict):
+            statements_data = [statements_data]
     else:
-        json_dict = json.load(stream)
-
-    return PolicyDocument(_parse_statements(json_dict['Statement']), Version=json_dict['Version'])
+        # Assume it's already a list of statements
+        statements_data = json_data
+    
+    version = json_data.get('Version', '2012-10-17')
+    statements = _parse_statements(statements_data)
+    return PolicyDocument(Statement=statements, Version=version)
 
 
 def all_known_iam_permissions():
