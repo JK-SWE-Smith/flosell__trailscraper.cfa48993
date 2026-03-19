@@ -90,18 +90,25 @@ class Statement(BaseElement):
     def merge(self, other):
         """Merge two statements into one."""
         if self.Effect != other.Effect:
-            raise ValueError(f"Trying to combine two statements with differing effects: {self.Effect} {other.Effect}")
-
-        effect = self.Effect
-
-        actions = list(sorted(set(self.Action + other.Action), key=lambda action: action.json_repr()))
-        resources = list(sorted(set(self.Resource + other.Resource)))
-
-        return Statement(
-            Effect=effect,
-            Action=actions,
-            Resource=resources,
-        )
+            # Can't merge statements with different effects
+            # Return both statements as a list
+            return [self, other]
+    
+        # Merge actions - combine and remove duplicates
+        combined_actions = self.Action + other.Action
+        unique_actions = []
+        seen_actions = set()
+        for action in combined_actions:
+            action_repr = action.json_repr()
+            if action_repr not in seen_actions:
+                seen_actions.add(action_repr)
+                unique_actions.append(action)
+    
+        # Merge resources - combine and remove duplicates
+        combined_resources = self.Resource + other.Resource
+        unique_resources = list(set(combined_resources))
+    
+        return Statement(Action=unique_actions, Effect=self.Effect, Resource=unique_resources)
 
     def __action_list_strings(self):
         return "-".join([a.json_repr() for a in self.Action])
