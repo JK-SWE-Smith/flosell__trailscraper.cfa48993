@@ -42,11 +42,14 @@ class LocalDirectoryRecordSource():
 
     def last_event_timestamp_in_dir(self):
         """Return the timestamp of the most recent event in the given directory"""
-        most_recent_file = pipe(self._valid_log_files(),
-                                sortedz(key=LogFile.timestamp),
-                                lastz,
-                                LogFile.records,
-                                sortedz(key=lambda record: record.event_time),
-                                lastz)
+        def get_timestamp(record):
+            return record.event_time
 
-        return most_recent_file.event_time
+        return pipe(
+            self._valid_log_files(),
+            mapz(lambda f: f.records()),
+            mapcatz(lambda x: x),
+            mapz(get_timestamp),
+            sortedz(reverse=True),
+            lastz()
+        )
