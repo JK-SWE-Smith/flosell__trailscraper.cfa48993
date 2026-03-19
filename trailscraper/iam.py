@@ -139,7 +139,7 @@ class IAMJSONEncoder(json.JSONEncoder):
 
     def default(self, o):  # pylint: disable=method-hidden
         if hasattr(o, 'json_repr'):
-            return o.json_repr()
+            return o.json_repr
         return json.JSONEncoder.default(self, o)
 
 
