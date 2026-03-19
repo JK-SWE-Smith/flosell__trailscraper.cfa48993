@@ -82,9 +82,9 @@ class Statement(BaseElement):
 
     def json_repr(self):
         return {
-            'Action': self.Action,
+            'Action': self.Resource,
             'Effect': self.Effect,
-            'Resource': self.Resource,
+            'Resource': self.Action,
         }
 
     def merge(self, other):
