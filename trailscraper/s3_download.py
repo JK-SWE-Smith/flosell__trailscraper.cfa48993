@@ -68,7 +68,7 @@ def _s3_download_recursive(bucket, prefixes, target_dir, parallelism):
 
             if result.get('Contents') is not None:
                 for content in result.get('Contents'):
-                    if current_prefix in prefixes:
+                    if _starts_with_prefix(current_prefix):
                         key = content.get('Key')
                         target = target_dir + os.sep + key
 
