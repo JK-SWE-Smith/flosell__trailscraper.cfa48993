@@ -21,149 +21,81 @@ ALL_RECORDS_FILTERED = "No records matching your criteria found! Did you use the
 class Record:
     """Represents a CloudTrail record"""
 
-    # pylint: disable=too-many-positional-arguments,too-many-arguments
-    def __init__(self, event_source, event_name,
-                 resource_arns=None, assumed_role_arn=None, event_time=None, raw_source=None):
+    def __init__(self, event_source, event_name, resource_arns=None,
+        assumed_role_arn=None, event_time=None, raw_source=None):
+        """TODO: Implement this function"""
         self.event_source = event_source
         self.event_name = event_name
-        self.raw_source = raw_source
-        self.event_time = event_time
-        self.resource_arns = resource_arns or ["*"]
+        self.resource_arns = resource_arns or []
         self.assumed_role_arn = assumed_role_arn
+        self.event_time = event_time
+        self.raw_source = raw_source
 
     def __repr__(self):
-        return f"Record(event_source={self.event_source} event_name={self.event_name} " \
-               f"event_time={self.event_time} resource_arns={self.resource_arns})"
+        """TODO: Implement this function"""
+        return f"Record(event_source={self.event_source!r}, event_name={self.event_name!r}, resource_arns={self.resource_arns!r}, assumed_role_arn={self.assumed_role_arn!r}, event_time={self.event_time!r})"
 
     def __eq__(self, other):
-        if isinstance(other, self.__class__):
-            return self.event_source == other.event_source and \
-                   self.event_name == other.event_name and \
-                   self.event_time == other.event_time and \
-                   self.resource_arns == other.resource_arns and \
-                   self.assumed_role_arn == other.assumed_role_arn
-
-        return False
+        """TODO: Implement this function"""
+        if not isinstance(other, Record):
+            return False
+        return (self.event_source == other.event_source and
+                self.event_name == other.event_name and
+                self.resource_arns == other.resource_arns and
+                self.assumed_role_arn == other.assumed_role_arn and
+                self.event_time == other.event_time)
 
     def __hash__(self):
-        return hash((self.event_source,
-                     self.event_name,
-                     self.event_time,
-                     tuple(self.resource_arns),
-                     self.assumed_role_arn))
+        """TODO: Implement this function"""
+        return hash((self.event_source, self.event_name, tuple(self.resource_arns), self.assumed_role_arn, self.event_time))
 
     def __ne__(self, other):
+        """TODO: Implement this function"""
         return not self.__eq__(other)
 
     def _source_to_iam_prefix(self):
-        special_cases = {
-            'monitoring.amazonaws.com': 'cloudwatch',
-            'appstream2.amazonaws.com': 'appstream',
-            'models.lex.amazonaws.com': 'lex',
-            'runtime.lex.amazonaws.com': 'lex',
-            'mturk-requester.amazonaws.com': 'mechanicalturk',
-            'streams.dynamodb.amazonaws.com': 'dynamodb',
-            'tagging.amazonaws.com': 'tag',
-        }
-
-        default_case = self.event_source.split('.')[0]
-
-        return special_cases.get(self.event_source, default_case)
+        """TODO: Implement this function"""
+        # Common AWS service mappings to IAM prefixes
+        # The eventSource typically ends with ".amazonaws.com"
+        if self.event_source.endswith('.amazonaws.com'):
+            return self.event_source.replace('.amazonaws.com', '')
+        return self.event_source
 
     def _event_name_to_iam_action(self):
-        special_cases = {
-            's3.amazonaws.com': {
-                'CompleteMultipartUpload': 'PutObject',
-                'CopyObject': 'PutObject',
-                'CreateMultipartUpload': 'PutObject',
-                'DeleteBucketAnalyticsConfiguration': 'PutAnalyticsConfiguration',
-                'DeleteBucketEncryption': 'PutEncryptionConfiguration',
-                'DeleteBucketInventoryConfiguration': 'PutInventoryConfiguration',
-                'DeleteBucketLifecycle': 'PutLifecycleConfiguration',
-                'DeleteBucketMetricsConfiguration': 'PutMetricsConfiguration',
-                'DeleteBucketReplication': 'DeleteReplicationConfiguration',
-                'DeleteBucketTagging': 'PutBucketTagging',
-                'DeleteObjects': 'DeleteObject',
-                'GetBucketAccelerateConfiguration': 'GetAccelerateConfiguration',
-                'GetBucketAnalyticsConfiguration': 'GetAnalyticsConfiguration',
-                'GetBucketEncryption': 'GetEncryptionConfiguration',
-                'GetBucketInventoryConfiguration': 'GetInventoryConfiguration',
-                'GetBucketLifecycle': 'GetLifecycleConfiguration',
-                'GetBucketLifecycleConfiguration': 'GetLifecycleConfiguration',
-                'GetBucketMetricsConfiguration': 'GetMetricsConfiguration',
-                'GetBucketNotificationConfiguration': 'GetBucketNotification',
-                'GetBucketReplication': 'GetReplicationConfiguration',
-                'HeadBucket': 'ListBucket',
-                'HeadObject': 'GetObject',
-                'ListBucketAnalyticsConfigurations': 'GetAnalyticsConfiguration',
-                'ListBucketInventoryConfigurations': 'GetInventoryConfiguration',
-                'ListBucketMetricsConfigurations': 'GetMetricsConfiguration',
-                'ListBuckets': 'ListAllMyBuckets',
-                'ListMultipartUploads': 'ListBucketMultipartUploads',
-                'ListObjectVersions': 'ListBucketVersions',
-                'ListObjects': 'ListBucket',
-                'ListObjectsV2': 'ListBucket',
-                'ListParts': 'ListMultipartUploadParts',
-                'PutBucketAccelerateConfiguration': 'PutAccelerateConfiguration',
-                'PutBucketAnalyticsConfiguration': 'PutAnalyticsConfiguration',
-                'PutBucketEncryption': 'PutEncryptionConfiguration',
-                'PutBucketInventoryConfiguration': 'PutInventoryConfiguration',
-                'PutBucketLifecycle': 'PutLifecycleConfiguration',
-                'PutBucketLifecycleConfiguration': 'PutLifecycleConfiguration',
-                'PutBucketMetricsConfiguration': 'PutMetricsConfiguration',
-                'PutBucketNotificationConfiguration': 'PutBucketNotification',
-                'PutBucketReplication': 'DeleteReplicationConfiguration',
-                'UploadPart': 'PutObject',
-                'UploadPartCopy': 'PutObject',
-            },
-            'kms.amazonaws.com': {
-                'ReEncrypt': 'ReEncrypt*'  # not precise. See #27 for more details.
-            }
-        }
-
-        def _regex_sub(expr, subs):
-            regex = re.compile(expr)
-            return lambda s: regex.sub(subs, s)
-
-        def _special_case_mappings(event_name):
-            return special_cases \
-                .get(self.event_source, {}) \
-                .get(event_name, event_name)
-
-        return pipe(self.event_name,
-                    _special_case_mappings,
-                    _regex_sub(r"DeleteBucketCors", "PutBucketCORS"),
-                    _regex_sub(r"([a-zA-Z]+)[0-9v_]+$", r"\1", ),
-                    _regex_sub(r"Cors$", "CORS"))
+        """TODO: Implement this function"""
+        # Convert CloudTrail event name to IAM action format
+        # e.g., "ListBuckets" -> "s3:ListBuckets"
+        prefix = self._source_to_iam_prefix()
+        return f"{prefix}:{self.event_name}"
 
     def _to_api_gateway_statement(self):
-        op_def = boto_operation_definition("apigateway", self.event_name)
-
-        http_method = op_def['http']['method']
-        request_uri = op_def['http']['requestUri']
-
-        resource_path = re.compile(r"{[a-zA-Z_]+}").sub("*", request_uri)
-
-        region = "*"  # use proper region from requestParameters
-
-        return Statement(
-            Effect="Allow",
-            Action=[Action("apigateway", http_method)],
-            Resource=[f"arn:aws:apigateway:{region}::{resource_path}"]
-        )
+        """TODO: Implement this function"""
+        # For API Gateway, we need to create a statement with the API Gateway ARN
+        # Find the API Gateway resource ARN
+        for arn in self.resource_arns:
+            if 'apigateway' in arn:
+                return Statement(
+                    effect="Allow",
+                    actions=[Action("execute-api:Invoke")],
+                    resources=[arn]
+                )
+        return None
 
     def to_statement(self):
         """Converts record into a matching IAM Policy Statement"""
-        if self.event_source == "sts.amazonaws.com" and self.event_name == "GetCallerIdentity":
-            return None
-
-        if self.event_source == "apigateway.amazonaws.com":
-            return self._to_api_gateway_statement()
-
+        """TODO: Implement this function"""
+        # First try API Gateway specific statement
+        api_gateway_statement = self._to_api_gateway_statement()
+        if api_gateway_statement:
+            return api_gateway_statement
+        
+        # For other services, create a generic statement
+        action = self._event_name_to_iam_action()
+        
         return Statement(
-            Effect="Allow",
-            Action=[Action(self._source_to_iam_prefix(), self._event_name_to_iam_action())],
-            Resource=sorted(self.resource_arns)
+            effect="Allow",
+            actions=[Action(action)],
+            resources=self.resource_arns
         )
 
 
