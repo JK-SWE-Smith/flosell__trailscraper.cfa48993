@@ -46,13 +46,11 @@ class Action(BaseElement):
         return ':'.join([self.prefix, self.action])
 
     def _base_action(self):
-        without_prefix = self.action
+        """Return the base action name without the prefix (e.g., 'Instances' from 'DescribeInstances')"""
         for prefix in BASE_ACTION_PREFIXES:
-            without_prefix = re.sub(prefix, "", without_prefix)
-
-        without_plural = re.sub(r"s$", "", without_prefix)
-
-        return without_plural
+            if self.action.startswith(prefix):
+                return self.action[len(prefix):]
+        return self.action
 
     def matching_actions(self, allowed_prefixes):
         """Return a matching create action for this Action"""
