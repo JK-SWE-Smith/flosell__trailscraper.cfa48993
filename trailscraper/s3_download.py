@@ -50,11 +50,8 @@ def _s3_download_recursive(bucket, prefixes, target_dir, parallelism):
         get_s3_client().download_file(bucket, key, target_file)
 
     def _starts_with_prefix(potential_prefix):
-        for prefix in prefixes:
-            # potential_prefix always has a trailing slash so this match is good enough:
-            if prefix.startswith(potential_prefix):
-                return True
-        return False
+        """TODO: Implement this function"""
+        return any(potential_prefix.startswith(prefix) for prefix in prefixes)
 
     def _list_files_to_download(current_prefix):
         files_to_download = []
