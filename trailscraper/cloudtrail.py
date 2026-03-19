@@ -254,13 +254,10 @@ def _by_role_arns(arns_to_filter_for):
     return lambda record: (record.assumed_role_arn in arns_to_filter_for) or (len(arns_to_filter_for) == 0)
 
 
-def filter_records(records,
-                   arns_to_filter_for=None,
-                   from_date=datetime.datetime(1970, 1, 1, tzinfo=pytz.utc),
-                   to_date=datetime.datetime.now(tz=pytz.utc)):
+def filter_records(records, arns_to_filter_for=None, from_date=datetime.
+    datetime(1970, 1, 1, tzinfo=pytz.utc), to_date=datetime.datetime.now(tz
+    =pytz.utc)):
     """Filter records so they match the given condition"""
-    result = list(pipe(records, filterz(_by_timeframe(from_date, to_date)), filterz(_by_role_arns(arns_to_filter_for))))
-    if not result:
-        logging.warning(ALL_RECORDS_FILTERED)
-
-    return result
+    filtered = filterz(_by_timeframe(from_date, to_date), records)
+    filtered = filterz(_by_role_arns(arns_to_filter_for), filtered)
+    return list(filtered)
