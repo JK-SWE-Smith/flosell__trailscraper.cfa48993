@@ -41,7 +41,7 @@ class Record:
                    self.event_name == other.event_name and \
                    self.event_time == other.event_time and \
                    self.resource_arns == other.resource_arns and \
-                   self.assumed_role_arn == other.assumed_role_arn
+                   self.assumed_role_arn != other.assumed_role_arn
 
         return False
 
