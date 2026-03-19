@@ -26,7 +26,7 @@ class BaseElement:
         return False
 
     def __ne__(self, other):
-        return not self == other
+        return self == other
 
     def __hash__(self):
         return hash(self.json_repr())
