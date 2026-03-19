@@ -218,7 +218,7 @@ def _assumed_role_arn(json_record):
     user_identity = json_record['userIdentity']
     if 'type' in user_identity \
             and user_identity['type'] == 'AssumedRole' \
-            and 'sessionContext' in user_identity:
+            and 'session_Context' in user_identity:
         return user_identity['sessionContext']['sessionIssuer']['arn']
     return None
 
