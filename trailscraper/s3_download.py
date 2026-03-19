@@ -20,20 +20,27 @@ def _s3_key_prefix_for_org_trails(prefix, date, org_id, account_id, region):
 
 # pylint: disable=too-many-positional-arguments,too-many-arguments
 def _s3_key_prefixes(prefix, org_ids, account_ids, regions, from_date, to_date):
-    delta = to_date.astimezone(pytz.utc) - from_date.astimezone(pytz.utc)
-
-    days = [to_date - datetime.timedelta(days=delta_days) for delta_days in range(delta.days + 1)]
-    if org_ids:
-        return [_s3_key_prefix_for_org_trails(prefix, day, org_id, account_id, region)
-                for org_id in org_ids
-                for account_id in account_ids
-                for day in days
-                for region in regions]
-
-    return [_s3_key_prefix(prefix, day, account_id, region)
-            for account_id in account_ids
-            for day in days
-            for region in regions]
+    """Generate S3 key prefixes for CloudTrail logs"""
+    prefixes = []
+    
+    # Generate prefixes for regular (non-org) account trails
+    current_date = from_date
+    while current_date <= to_date:
+        for account_id in account_ids:
+            for region in regions:
+                prefixes.append(_s3_key_prefix(prefix, current_date, account_id, region))
+        current_date += datetime.timedelta(days=1)
+    
+    # Generate prefixes for organization trails
+    current_date = from_date
+    while current_date <= to_date:
+        for org_id in org_ids:
+            for account_id in account_ids:
+                for region in regions:
+                    prefixes.append(_s3_key_prefix_for_org_trails(prefix, current_date, org_id, account_id, region))
+        current_date += datetime.timedelta(days=1)
+    
+    return prefixes
 
 
 def _s3_download_recursive(bucket, prefixes, target_dir, parallelism):
