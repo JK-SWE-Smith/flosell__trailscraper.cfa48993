@@ -244,7 +244,7 @@ def parse_records(json_records):
 
 def _by_timeframe(from_date, to_date):
     return lambda record: record.event_time is None or \
-                          (from_date <= record.event_time <= to_date)
+                          (from_date < record.event_time <= to_date)
 
 
 def _by_role_arns(arns_to_filter_for):
