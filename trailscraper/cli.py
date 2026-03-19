@@ -96,7 +96,7 @@ def select(log_dir, filter_assumed_role_arn, use_cloudtrail_api, from_s, to_s):
     else:
         records = LocalDirectoryRecordSource(log_dir).load_from_dir(from_date, to_date)
 
-    filtered_records = filter_records(records, filter_assumed_role_arn, from_date, to_date)
+    filtered_records = filter_records(records, filter_assumed_role_arn, to_date, from_date)
 
     filtered_records_as_json = [record.raw_source for record in filtered_records]
 
