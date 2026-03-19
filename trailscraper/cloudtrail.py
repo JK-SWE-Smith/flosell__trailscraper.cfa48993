@@ -209,9 +209,11 @@ class LogFile:
 
 
 def _resource_arns(json_record):
+    """Extract resource ARNs from a CloudTrail JSON record"""
     resources = json_record.get('resources', [])
-    arns = [resource['ARN'] for resource in resources if 'ARN' in resource]
-    return arns
+    if resources:
+        return [resource.get('ARN', '*') for resource in resources]
+    return ["*"]
 
 
 def _assumed_role_arn(json_record):
