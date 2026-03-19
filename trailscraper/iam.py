@@ -154,10 +154,10 @@ def _parse_statement(statement):
                      Resource=statement['Resource'])
 
 
-def _parse_statements(json_data):
-    # TODO: jsonData could also be dict, aka one statement; similar things happen in the rest of the policy pylint: disable=fixme
-    # https://github.com/flosell/iam-policy-json-to-terraform/blob/fafc231/converter/decode.go#L12-L22
-    return [_parse_statement(statement) for statement in json_data]
+def _parse_statement(json_data):
+    if isinstance(json_data, dict):
+        return [_parse_statement(json_data)]
+    return json_data
 
 
 def parse_policy_document(stream):
