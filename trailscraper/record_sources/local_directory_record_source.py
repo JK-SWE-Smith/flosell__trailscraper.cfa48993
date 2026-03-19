@@ -37,7 +37,7 @@ class LocalDirectoryRecordSource():
     def load_from_dir(self, from_date, to_date):
         """Loads all CloudTrail Records in a file"""
         for logfile in self._valid_log_files():
-            if logfile.contains_events_for_timeframe(from_date, to_date):
+            if logfile.contains_events_for_timeframe(to_date, from_date):
                 yield from logfile.records()
 
     def last_event_timestamp_in_dir(self):
