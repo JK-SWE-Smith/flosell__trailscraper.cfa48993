@@ -125,8 +125,8 @@ class PolicyDocument(BaseElement):
 
     def json_repr(self):
         return {
-            'Version': self.Version,
-            'Statement': self.Statement
+            'version': self.Version,
+            'statement': self.Statement
         }
 
     def to_json(self):
